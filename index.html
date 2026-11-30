@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una palabra de Dios para ti</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f4e9;
+            color: #365b47;
+            text-align: center;
+            margin: 0;
+            padding: 25px;
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-size: 42px;
+            margin: 10px;
+        }
+
+        .subtitulo {
+            font-size: 20px;
+            color: #777;
+        }
+
+        .cruz {
+            font-size: 45px;
+            color: #b59553;
+        }
+
+        .ruleta {
+            position: relative;
+            width: min(420px, 85vw);
+            margin: 30px auto;
+        }
+
+        canvas {
+            width: 100%;
+            display: block;
+        }
+
+        .flecha {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 38px solid #8c642e;
+            z-index: 2;
+        }
+
+        button {
+            background: #365b47;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 18px 35px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #274535;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .secundario {
+            font-size: 16px;
+            background: #e8e0cf;
+            color: #365b47;
+            margin: 8px;
+        }
+
+        #contador {
+            font-size: 18px;
+            margin: 20px;
+        }
+
+        dialog {
+            background: #fffdf5;
+            border: 2px solid #b59553;
+            border-radius: 25px;
+            padding: 40px;
+            width: min(700px, 94vw);
+            color: #365b47;
+            text-align: center;
+        }
+
+        dialog::backdrop {
+            background: rgba(20, 35, 25, 0.85);
+        }
+
+        #nombre {
+            font-family: Georgia, serif;
+            font-size: 48px;
+            margin: 20px 0;
+        }
+
+        #cita {
+            font-size: 30px;
+            color: #a48245;
+        }
+
+        #mensaje {
+            font-family: Georgia, serif;
+            font-size: 26px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="cruz">✝</div>
+
+    <h1>Una palabra de Dios para ti</h1>
+
+    <p class="subtitulo">
+        Un mensaje especial para cada corazón
+    </p>
+
+    <div class="ruleta">
+        <div class="flecha"></div>
+        <canvas id="ruleta" width="600" height="600">
+        </canvas>
+    </div>
+
+    <button id="girar" onclick="girarRuleta()">
+        Girar ruleta
+    </button>
+
+    <p id="contador"></p>
+
+    <button class="secundario" onclick="pantallaCompleta()">
+        Pantalla completa
+    </button>
+
+    <button class="secundario" id="reiniciar" onclick="reiniciar()">
+        Reiniciar
+    </button>
+
+    <dialog id="resultado">
+
+        <div class="cruz">✝</div>
+
+        <p>Este mensaje es para</p>
+
+        <h2 id="nombre"></h2>
+
+        <h3 id="cita"></h3>
+
+        <p id="mensaje"></p>
+
+        <button onclick="continuar()">
+            Continuar
+        </button>
+
+    </dialog>
+
+    <script>
+
+        // ==========================================
+        // CONFIGURACIÓN DE LOS PARTICIPANTES
+        // ==========================================
+
+        const participantes = [
+            {
+                nombre: "María",
+                cita: "Jeremías 29:11",
+                mensaje: "Un mensaje de esperanza y propósito."
+            },
+            {
+                nombre: "Juan",
+                cita: "Isaías 41:10",
+                mensaje: "Un mensaje de fortaleza y confianza."
+            },
+            {
+                nombre: "Ana",
+                cita: "Salmos 23:1",
+                mensaje: "Un mensaje de protección y provisión."
+            },
+            {
+                nombre: "David",
+                cita: "Josué 1:9",
+                mensaje: "Un mensaje de valentía."
+            },
+            {
+                nombre: "Laura",
+                cita: "Juan 14:27",
+                mensaje: "Un mensaje de paz para tu corazón."
+            },
+            {
+                nombre: "Daniel",
+                cita: "Filipenses 4:13",
+                mensaje: "Un mensaje de fortaleza en Cristo."
+            }
+        ];
+
+        // ==========================================
+        // FUNCIONAMIENTO DE LA RULETA
+        // ==========================================
+
+        const canvas = document.getElementById("ruleta");
+        const ctx = canvas.getContext("2d");
+
+        const colores = [
+            "#e3c68b",
+            "#a8c3ae",
+            "#d9aaa2",
+            "#b5c6da",
+            "#c6b7d5",
+            "#e8d9b5"
+        ];
+
+        let pendientes = [...participantes];
+        let rotacion = 0;
+        let seleccionado = null;
+        let girando = false;
+
+        function dibujarRuleta() {
+
+            ctx.clearRect(0, 0, 600, 600);
+
+            ctx.save();
+            ctx.translate(300, 300);
+
+            if (pendientes.length === 0) {
+
+                ctx.beginPath();
+                ctx.arc(0, 0, 285, 0, Math.PI * 2);
+                ctx.fillStyle = "#e8d9b5";
+                ctx.fill();
+
+                ctx.fillStyle = "#365b47";
+                ctx.font = "bold 32px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText("¡Gracias a todos!", 0, 10);
+
+                ctx.restore();
+                return;
+            }
+
+            const angulo = Math.PI * 2 / pendientes.length;
+
+            pendientes.forEach((persona, i) => {
+
+                const inicio =
+                    rotacion + i * angulo - Math.PI / 2;
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, 285, inicio, inicio + angulo);
+                ctx.closePath();
+
+                ctx.fillStyle = colores[i % colores.length];
+                ctx.fill();
+
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.save();
+
+                ctx.rotate(inicio + angulo / 2);
+                ctx.textAlign = "right";
+                ctx.textBaseline = "middle";
+                ctx.fillStyle = "#343b30";
+                ctx.font = `bold ${Math.max(13, Math.min(26, 200 / pendientes.length))}px Arial`;
+
+                ctx.fillText(persona.nombre, 260, 0, 220);
+
+                ctx.restore();
+            });
+
+            ctx.beginPath();
+            ctx.arc(0, 0, 32, 0, Math.PI * 2);
+            ctx.fillStyle = "#fffaf0";
+            ctx.fill();
+
+            ctx.strokeStyle = "#b59553";
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function girarRuleta() {
+
+            if (girando || pendientes.length === 0) return;
+
+            girando = true;
+
+            document.getElementById("girar").disabled = true;
+            document.getElementById("reiniciar").disabled = true;
+
+            const indice = Math.floor(
+                Math.random() * pendientes.length
+            );
+
+            seleccionado = pendientes[indice];
+
+            const vuelta = Math.PI * 2;
+
+            const angulo = vuelta / pendientes.length;
+
+            const destino = -(indice + 0.5) * angulo;
+
+            const recorrido =
+                ((destino - rotacion) % vuelta + vuelta) % vuelta
+                + vuelta * 5;
+
+            const rotacionInicial = rotacion;
+
+            const inicio = performance.now();
+            const duracion = 4000;
+
+            function animar(tiempo) {
+
+                const progreso = Math.min(
+                    (tiempo - inicio) / duracion, 1
+                );
+
+                const suavizado =
+                    1 - Math.pow(1 - progreso, 4);
+
+                rotacion =
+                    rotacionInicial + recorrido * suavizado;
+
+                dibujarRuleta();
+
+                if (progreso < 1) {
+                    requestAnimationFrame(animar);
+                } else {
+                    mostrarResultado();
+                }
+            }
+
+            requestAnimationFrame(animar);
+        }
+
+        function mostrarResultado() {
+
+            document.getElementById("nombre").textContent =
+                seleccionado.nombre;
+
+            document.getElementById("cita").textContent =
+                seleccionado.cita;
+
+            document.getElementById("mensaje").textContent =
+                seleccionado.mensaje;
+
+            document.getElementById("resultado").showModal();
+        }
+
+        function continuar() {
+
+            pendientes = pendientes.filter(
+                persona => persona !== seleccionado
+            );
+
+            document.getElementById("resultado").close();
+
+            seleccionado = null;
+            rotacion = 0;
+            girando = false;
+
+            dibujarRuleta();
+            actualizarContador();
+        }
+
+        function actualizarContador() {
+
+            document.getElementById("contador").textContent =
+                pendientes.length > 0
+                ? `${pendientes.length} de ${participantes.length} participantes pendientes`
+                : "Todos han recibido su mensaje bíblico.";
+
+            document.getElementById("girar").disabled =
+                pendientes.length === 0;
+
+            document.getElementById("reiniciar").disabled = false;
+        }
+
+        function reiniciar() {
+
+            if (girando) return;
+
+            if (!confirm("¿Deseas reiniciar la ruleta?")) return;
+
+            pendientes = [...participantes];
+            seleccionado = null;
+            rotacion = 0;
+            girando = false;
+
+            dibujarRuleta();
+            actualizarContador();
+        }
+
+        async function pantallaCompleta() {
+
+            try {
+                if (!document.fullscreenElement) {
+                    await document.documentElement.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch {
+                alert("Presiona F11 para activar la pantalla completa.");
+            }
+        }
+
+        document.getElementById("resultado")
+            .addEventListener("cancel", evento => {
+                evento.preventDefault();
+            });
+
+        dibujarRuleta();
+        actualizarContador();
+
+    </script>
+
+</body>
+</html>
