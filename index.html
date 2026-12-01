@@ -38,7 +38,7 @@
 
         .ruleta {
             position: relative;
-            width: min(420px, 85vw);
+            width: min(640px, 90vw, 65vh);
             margin: 30px auto;
         }
 
@@ -135,7 +135,7 @@
 
     <div class="ruleta">
         <div class="flecha"></div>
-        <canvas id="ruleta" width="600" height="600">
+        <canvas id="ruleta" width="1200" height="1200">
         </canvas>
     </div>
 
@@ -177,38 +177,94 @@
         // CONFIGURACIÓN DE LOS PARTICIPANTES
         // ==========================================
 
-        const participantes = [
-            {
-                nombre: "María",
-                cita: "Jeremías 29:11",
-                mensaje: "Un mensaje de esperanza y propósito."
-            },
-            {
-                nombre: "Juan",
-                cita: "Isaías 41:10",
-                mensaje: "Un mensaje de fortaleza y confianza."
-            },
-            {
-                nombre: "Ana",
-                cita: "Salmos 23:1",
-                mensaje: "Un mensaje de protección y provisión."
-            },
-            {
-                nombre: "David",
-                cita: "Josué 1:9",
-                mensaje: "Un mensaje de valentía."
-            },
-            {
-                nombre: "Laura",
-                cita: "Juan 14:27",
-                mensaje: "Un mensaje de paz para tu corazón."
-            },
-            {
-                nombre: "Daniel",
-                cita: "Filipenses 4:13",
-                mensaje: "Un mensaje de fortaleza en Cristo."
-            }
-        ];
+        
+    const participantes = [
+        {
+            nombre: "ERIKA MARCELA OCAMPO",
+            cita: "Salmo 139 (138)",
+            mensaje: "Señor, tú me sondeas y me conoces."
+        },
+        {
+            nombre: "JULIAN GALLEGO DIAS",
+            cita: "Mateo 5,16",
+            mensaje: "Brille así la luz de ustedes delante de los hombres."
+        },
+        {
+            nombre: "ADRIAN ESTEBAN RODRIGUEZ",
+            cita: "Lucas 1,37",
+            mensaje: "Porque no hay nada imposible para Dios."
+        },
+        {
+            nombre: "MARIA IDOLIDA",
+            cita: "Marcos 1,17",
+            mensaje: "Venid en pos de mí y haré que seáis pescadores de hombres."
+        },
+        {
+            nombre: "VIVIANA CUARTAS",
+            cita: "Isaías 43,1",
+            mensaje: "No temas, te he llamado por tu nombre."
+        },
+        {
+            nombre: "MARTHA LIGIA BUSTAMANTE",
+            cita: "Juan 15,5",
+            mensaje: "El que permanece en mí y yo en él, ese da mucho fruto."
+        },
+        {
+            nombre: "MELIDA JUDITH RODRIGUEZ",
+            cita: "Salmo 23,1",
+            mensaje: "El Señor es mi pastor, nada me falta."
+        },
+        {
+            nombre: "CATALINA MARIN",
+            cita: "Isaías 43,2-3",
+            mensaje: "Yo estaré contigo."
+        },
+        {
+            nombre: "MARLENY RODRIGUEZ",
+            cita: "Josué 1,9",
+            mensaje: "Sé fuerte y valiente. No tengas miedo."
+        },
+        {
+            nombre: "ADRIANA BRITO",
+            cita: "Romanos 8,28",
+            mensaje: "Todo contribuye al bien de los que aman a Dios."
+        },
+        {
+            nombre: "ANA LUCIA",
+            cita: "2 Timoteo 1,14",
+            mensaje: "Guarda el precioso depósito con la ayuda del Espíritu Santo que habita en nosotros."
+        },
+        {
+            nombre: "FELIX",
+            cita: "Marcos 16,15",
+            mensaje: "Vayan por todo el mundo y proclamen la Buena Nueva a toda la creación."
+        },
+        {
+            nombre: "HIMAYA (hija de Nohora)",
+            cita: "Ezeq 20(2)",
+            mensaje: "Dios conoce nuestro corazón y nos invita a una conversión sincera."
+        },
+        {
+            nombre: "ANGELA MARIA MARULANDA",
+            cita: "Isaías 41,10",
+            mensaje: "No temas, porque yo estoy contigo."
+        },
+        {
+            nombre: "TRINIDAD SANABRIA",
+            cita: "Proverbios 3,5",
+            mensaje: "Confía en el Señor con todo tu corazón."
+        },
+        {
+            nombre: "JORGE ANDRES GONZALES",
+            cita: "Isaías 43,1-4",
+            mensaje: "No temas, yo te he llamado por tu nombre, tú eres mío."
+        },
+        {
+            nombre: "MARILUZ RENDON",
+            cita: "Juan 15,14",
+            mensaje: "Vosotros sois mis amigos, si hacéis lo que yo os mando."
+        }
+    ];
 
         // ==========================================
         // FUNCIONAMIENTO DE LA RULETA
@@ -232,68 +288,84 @@
         let girando = false;
 
         function dibujarRuleta() {
-
+            // Coordenadas lógicas de 600 px, con resolución doble.
+            ctx.setTransform(canvas.width / 600, 0, 0, canvas.height / 600, 0, 0);
             ctx.clearRect(0, 0, 600, 600);
-
             ctx.save();
             ctx.translate(300, 300);
 
             if (pendientes.length === 0) {
-
                 ctx.beginPath();
                 ctx.arc(0, 0, 285, 0, Math.PI * 2);
                 ctx.fillStyle = "#e8d9b5";
                 ctx.fill();
-
                 ctx.fillStyle = "#365b47";
                 ctx.font = "bold 32px Arial";
                 ctx.textAlign = "center";
                 ctx.fillText("¡Gracias a todos!", 0, 10);
-
                 ctx.restore();
                 return;
             }
 
             const angulo = Math.PI * 2 / pendientes.length;
+            const nombresCompuestos = new Set([
+                "ERIKA", "ADRIAN", "MARIA", "MARTHA", "MELIDA",
+                "ANA", "ANGELA", "JORGE"
+            ]);
 
             pendientes.forEach((persona, i) => {
-
-                const inicio =
-                    rotacion + i * angulo - Math.PI / 2;
+                const inicio = rotacion + i * angulo - Math.PI / 2;
+                const medio = inicio + angulo / 2;
 
                 ctx.beginPath();
                 ctx.moveTo(0, 0);
                 ctx.arc(0, 0, 285, inicio, inicio + angulo);
                 ctx.closePath();
-
                 ctx.fillStyle = colores[i % colores.length];
                 ctx.fill();
-
-                ctx.strokeStyle = "#ffffff";
+                ctx.strokeStyle = "#fffaf0";
                 ctx.lineWidth = 3;
                 ctx.stroke();
 
+                const partes = persona.nombre.trim().split(/\s+/);
+                const corto = partes.slice(0, nombresCompuestos.has(partes[0]) ? 2 : 1).join(" ");
+                const nombre = corto.toLocaleLowerCase("es").replace(/(^|\s)\p{L}/gu, letra => letra.toLocaleUpperCase("es"));
+
                 ctx.save();
-
-                ctx.rotate(inicio + angulo / 2);
-                ctx.textAlign = "right";
+                ctx.translate(178 * Math.cos(medio), 178 * Math.sin(medio));
+                ctx.rotate(medio + (Math.cos(medio) < 0 ? Math.PI : 0));
+                ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
-                ctx.fillStyle = "#343b30";
-                ctx.font = `bold ${Math.max(13, Math.min(26, 200 / pendientes.length))}px Arial`;
-
-                ctx.fillText(persona.nombre, 260, 0, 220);
-
+                ctx.fillStyle = "#304438";
+                let tamano = pendientes.length > 12 ? 22 : 27;
+                ctx.font = `bold ${tamano}px Arial`;
+                while (ctx.measureText(nombre).width > 180 && tamano > 12) {
+                    tamano--;
+                    ctx.font = `bold ${tamano}px Arial`;
+                }
+                ctx.fillText(nombre, 0, 0, 180);
                 ctx.restore();
             });
 
+            // Borde exterior dorado.
             ctx.beginPath();
-            ctx.arc(0, 0, 32, 0, Math.PI * 2);
+            ctx.arc(0, 0, 285, 0, Math.PI * 2);
+            ctx.strokeStyle = "#b59553";
+            ctx.lineWidth = 5;
+            ctx.stroke();
+
+            // Medallón central con cruz fija.
+            ctx.beginPath();
+            ctx.arc(0, 0, 55, 0, Math.PI * 2);
             ctx.fillStyle = "#fffaf0";
             ctx.fill();
-
             ctx.strokeStyle = "#b59553";
-            ctx.lineWidth = 4;
+            ctx.lineWidth = 5;
             ctx.stroke();
+
+            ctx.fillStyle = "#a48245";
+            ctx.fillRect(-6, -33, 12, 66);
+            ctx.fillRect(-23, -14, 46, 12);
 
             ctx.restore();
         }
